@@ -1,24 +1,32 @@
 ---
 name: lexicon
-description: Read and maintain the global vocabulary at ~/.claude/lexicon/terms.csv. Use when the lexicon hook names a registered word in the prompt, when a word's meaning gets agreed in conversation, when the user and you turn out to mean different things by a word, when a domain-specific term you do not know comes up, or when the user runs /lexicon to list, edit or delete entries.
+description: Read and maintain the vocabulary in terms.csv, scoped by where this skill is installed (~/.claude for all projects, <repo>/.claude for one repo). Use when the lexicon hook names a registered word in the prompt, when a word's meaning gets agreed in conversation, when the user and you turn out to mean different things by a word, when a domain-specific term you do not know comes up, or when the user runs /lexicon to list, edit or delete entries.
 ---
 
 # lexicon
 
-A vocabulary shared by the user and the AI across every project. One row is one
-meaning of one word in one domain.
+A vocabulary shared by the user and the AI. One row is one meaning of one word in
+one domain.
 
 ## The database
 
-`~/.claude/lexicon/terms.csv`. If it is absent, create it with the header line.
+The install location decides the scope. The CSV is not part of the skill.
+
+| Skill installed at | Database | Scope |
+| --- | --- | --- |
+| `~/.claude/skills/lexicon/` | `~/.claude/lexicon/terms.csv` | Every project (root) |
+| `<repo>/.claude/skills/lexicon/` | `<repo>/.claude/lexicon/terms.csv` | That repo only |
+
+The hook message names the absolute path of the CSV it matched. If the CSV is
+absent, create it with the header line.
 
 | Column | Content |
 | --- | --- |
 | `term` | The word |
-| `domain` | A field (`開発`, `音楽`) or a project name (`archivist`) |
+| `domain` | The field of knowledge or work in which the meaning holds. Never a project or repo name |
 | `definition` | One sentence |
 | `aliases` | Other spellings or translations, `;`-separated |
-| `source` | `YYYY-MM-DD <project>` for a conversation, or a URL, or a file path |
+| `source` | Where the meaning comes from: the conversation log path the hook gives, or a URL, or a file path |
 | `sources` | Count of independent sources using the word in this meaning in this domain. `0` = coined |
 | `created` | `YYYY-MM-DD` |
 | `updated` | `YYYY-MM-DD` |
@@ -40,8 +48,20 @@ adopted in conversation, including when a mismatch of meaning is found.
 
 Not every noun. A word used in its ordinary sense is not in scope.
 
-`domain`: a project name when the meaning holds only in that project, otherwise
-the field.
+`domain` names a field, not a project. Which project a row applies to is set by
+which CSV holds it, never by a column. When one word means different things in
+different fields of the same repo, give each meaning its own row and field.
+
+## Which CSV to write
+
+| Installed | Meaning holds | Write to |
+| --- | --- | --- |
+| Root only | — | Root CSV |
+| Repo only | — | Repo CSV. Never write outside the repo |
+| Both | Only in this repo | Repo CSV |
+| Both | Across projects | Root CSV |
+
+Unclear whether it holds across projects: ask the user.
 
 ## Writing
 
